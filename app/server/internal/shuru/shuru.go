@@ -1,4 +1,4 @@
-// Package shuru is the 输入 stage: 秋假攻略. Students give 元小智 their travel preferences
+// Package shuru is the 输入 stage: 寒假攻略. Students give 元小智 their travel preferences
 // (chips + a free sentence, typed or via the tablet IME's voice key); the model recommends
 // places in China and writes a day-by-day guide. Teaching point: the input decides the output.
 package shuru

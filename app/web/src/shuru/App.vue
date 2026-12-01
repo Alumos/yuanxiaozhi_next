@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* 输入环节 · 秋假攻略：左边给元小智“喂”偏好（选项 + 一句话，可用输入法语音），右边流式出攻略。
+/* 输入环节 · 寒假攻略：左边给元小智“喂”偏好（选项 + 一句话，可用输入法语音），右边流式出攻略。
  * 教学重点：元小智收到的输入是什么；输入变了，攻略就变；输入不变，再试一次也可能不同。 */
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import YxzHeader from '../common/components/YxzHeader.vue'
@@ -115,14 +115,14 @@ const KIND: Record<string, string> = { ask: '', retry: ' · 再试', focus: ' ·
 </script>
 
 <template>
-  <YxzHeader title="秋假攻略" link="input" :seat="ME.seat" :state="busy ? 'think' : 'listen'" />
+  <YxzHeader title="寒假攻略" link="input" :seat="ME.seat" :state="busy ? 'think' : 'listen'" />
   <Toasts />
   <StageLock v-if="ME.seat" />
   <SeatPicker v-if="stage === 'seat'" @done="() => { stage = 'loading'; init() }" />
   <main v-else-if="stage === 'work'" class="sr">
     <!-- 输入区 -->
     <section class="in">
-      <div class="hi"><YxzAvatar state="listen" :size="48" /><p>秋假想去哪儿玩？把你的想法<b>告诉元小智</b>，它帮你挑地方、写攻略。</p></div>
+      <div class="hi"><YxzAvatar state="listen" :size="48" /><p>寒假想去哪儿玩？把你的想法<b>告诉元小智</b>，它帮你挑地方、写攻略。</p></div>
       <div v-for="g in meta.groups" :key="g.k" class="grp">
         <h3>{{ g.t }}<small v-if="g.multi">（可多选）</small></h3>
         <div class="chips">

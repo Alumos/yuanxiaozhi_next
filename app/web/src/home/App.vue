@@ -8,7 +8,7 @@ const hop = ref(false)
 let hopT = 0
 function poke() { hop.value = false; requestAnimationFrame(() => (hop.value = true)); clearTimeout(hopT); hopT = window.setTimeout(() => (hop.value = false), 1600) }
 const items = [
-  { k: 'input', t: '输入', d: '秋假攻略', p: '/shuru/' },
+  { k: 'input', t: '输入', d: '寒假攻略', p: '/shuru/' },
   { k: 'compute', t: '计算', d: '智能图书管理员', p: '/jisuan/' },
   { k: 'output', t: '输出', d: '疏散路线图', p: '/shuchu/' },
   { k: 'imagine', t: '畅想', d: '元小智的新本领', p: '/changxiang/' },

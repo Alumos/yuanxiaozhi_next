@@ -61,7 +61,7 @@ const short = (s: string) => (s || '').replace(/\n.*$/s, '').split('；').map((x
 <template>
   <ScreenStage :mode="S.mode" @key="onKey">
     <Toasts />
-    <YxzHeader title="元小智 · 输入" link="input" big><template #after><LockToggle mod="shuru" /></template>秋假攻略</YxzHeader>
+    <YxzHeader title="元小智 · 输入" link="input" big><template #after><LockToggle mod="shuru" /></template>寒假攻略</YxzHeader>
     <section class="wall">
       <div class="left">
         <div class="ctr">
