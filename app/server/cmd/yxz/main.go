@@ -17,6 +17,7 @@ import (
 	"yxz/internal/core"
 	"yxz/internal/jisuan"
 	"yxz/internal/llm"
+	"yxz/internal/pingjia"
 	"yxz/internal/shuchu"
 	"yxz/internal/shuru"
 )
@@ -100,7 +101,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "输入环节内容有误：", err)
 		os.Exit(1)
 	}
-	mods := []core.Module{js, sc, sr, cx}
+	mods := []core.Module{js, sc, sr, cx, pingjia.New(app)}
 	bad := 0
 	for _, m := range mods {
 		for _, e := range m.Check(os.DirFS(*content)) {

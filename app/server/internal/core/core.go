@@ -477,7 +477,7 @@ func (a *App) CommonRoutes(mux *http.ServeMux, llmStatus func() any) {
 			os.RemoveAll(up)
 			os.MkdirAll(filepath.Join(up, "shuchu"), 0o755)
 			a.SetLock("", true)
-			a.Logger.Printf("new_class: 已清空课堂数据，四个环节重新上锁")
+			a.Logger.Printf("new_class: 已清空课堂数据，所有环节重新上锁")
 		case "reset":
 			for _, m := range a.modules {
 				if in.Module == "" || in.Module == m.Name() {
@@ -526,11 +526,12 @@ func (a *App) Static(dist fs.FS) http.Handler {
 		"/shuchu/": "shuchu/index.html", "/shuchu/screen": "shuchu/screen.html",
 		"/shuru/": "shuru/index.html", "/shuru/screen": "shuru/screen.html",
 		"/changxiang/": "changxiang/index.html", "/changxiang/screen": "changxiang/screen.html",
+		"/pingjia/": "pingjia/index.html", "/pingjia/screen": "pingjia/screen.html",
 	}
-	teacherPages := map[string]bool{"/admin": true, "/jisuan/screen": true, "/shuchu/screen": true, "/shuru/screen": true, "/changxiang/screen": true}
+	teacherPages := map[string]bool{"/admin": true, "/jisuan/screen": true, "/shuchu/screen": true, "/shuru/screen": true, "/changxiang/screen": true, "/pingjia/screen": true}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := r.URL.Path
-		if p == "/jisuan" || p == "/shuchu" || p == "/shuru" || p == "/changxiang" {
+		if p == "/jisuan" || p == "/shuchu" || p == "/shuru" || p == "/changxiang" || p == "/pingjia" {
 			http.Redirect(w, r, p+"/", http.StatusFound)
 			return
 		}

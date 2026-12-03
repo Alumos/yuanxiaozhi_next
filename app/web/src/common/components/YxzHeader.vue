@@ -1,13 +1,13 @@
 <script setup lang="ts">
-/* 顶栏：头像 · 环节名 · 四环节入口（点击切换）· 座位号 */
 import YxzAvatar from './YxzAvatar.vue'
-type Link = 'input' | 'compute' | 'output' | 'imagine'
+type Link = 'input' | 'compute' | 'output' | 'imagine' | 'evaluate'
 const props = defineProps<{ title: string; link: Link; seat?: number | string; state?: 'idle' | 'listen' | 'think' | 'speak'; big?: boolean }>()
 const steps: { k: Link; t: string; p: string }[] = [
   { k: 'input', t: '输入', p: '/shuru/' },
   { k: 'compute', t: '计算', p: '/jisuan/' },
   { k: 'output', t: '输出', p: '/shuchu/' },
   { k: 'imagine', t: '畅想', p: '/changxiang/' },
+  { k: 'evaluate', t: '评价', p: '/pingjia/' },
 ]
 const href = (p: string) => (props.big ? p + 'screen' : p)
 </script>
@@ -20,7 +20,7 @@ const href = (p: string) => (props.big ? p + 'screen' : p)
     </div>
     <nav class="steps" aria-label="环节入口">
       <template v-for="(s, i) in steps" :key="s.k">
-        <span v-if="i" class="bar" :class="{ dash: s.k === 'imagine' }" />
+        <span v-if="i" class="bar" :class="{ dash: i >= 3 }" />
         <a class="st" :class="[s.k, { on: s.k === link }]" :href="s.k === link ? undefined : href(s.p)" :aria-current="s.k === link ? 'page' : undefined"><i />{{ s.t }}</a>
       </template>
     </nav>
@@ -39,10 +39,12 @@ a.st[href]:active { transform: scale(.94); background: #efeae1; }
 .st.on { transform: scale(1.12); background: var(--accent-soft); }
 .st.on.input { color: var(--input); } .st.on.compute { color: var(--compute); } .st.on.output { color: var(--output); } .st.on.imagine { color: var(--imagine); }
 .bar { width: 18px; height: 2px; background: #d9d4cb; }
+.st.on.evaluate { color: var(--evaluate); }
 .bar.dash { background: repeating-linear-gradient(90deg, #d9d4cb 0 4px, transparent 4px 7px); }
 .big { height: 104px; padding: 0 44px; }
 .big .l b { font-size: 40px; flex: none; } .big .r { font-size: 30px; }
 .big .st { font-size: 30px; gap: 10px; min-height: 64px; padding: 0 16px; } .big .st i { width: 20px; height: 20px; } .big .bar { width: 40px; height: 3px; }
 @media (max-width: 900px) { .l b { display: none; } .st { padding: 0 8px; font-size: 17px; } .bar { width: 8px; } }
 @media (max-width: 560px) { .r { display: none; } }
+@media (max-width: 560px) { .hd:not(.big) { padding: 0 6px; gap: 3px; } .hd:not(.big) .steps { gap: 2px; } .hd:not(.big) .bar, .hd:not(.big) .st i { display: none; } }
 </style>

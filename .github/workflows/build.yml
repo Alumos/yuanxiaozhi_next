@@ -28,6 +28,7 @@ jobs:
           curl -fs localhost:8080/jisuan/ | grep -q '<div id="app">'
           curl -fs localhost:8080/shuchu/ | grep -q '<div id="app">'
           curl -fs localhost:8080/api/jisuan/meta | grep -q '"books":301'
+          python3 checks/pingjia.py
       - name: 单文件程序（Windows / macOS / Linux）
         run: |
           cd server
@@ -40,6 +41,7 @@ jobs:
         with: { name: yxz-单文件程序, path: app/dist }
 
   docker:
+    needs: check
     name: Docker 镜像（amd64 + arm64）
     runs-on: ubuntu-latest
     permissions:

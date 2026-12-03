@@ -12,7 +12,7 @@ import (
 	"sync"
 )
 
-var Lockable = []string{"shuru", "jisuan", "shuchu", "changxiang"}
+var Lockable = []string{"shuru", "jisuan", "shuchu", "changxiang", "pingjia"}
 
 type locks struct {
 	mu sync.RWMutex

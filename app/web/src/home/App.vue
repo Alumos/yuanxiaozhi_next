@@ -12,6 +12,7 @@ const items = [
   { k: 'compute', t: '计算', d: '智能图书管理员', p: '/jisuan/' },
   { k: 'output', t: '输出', d: '疏散路线图', p: '/shuchu/' },
   { k: 'imagine', t: '畅想', d: '元小智的新本领', p: '/changxiang/' },
+  { k: 'evaluate', t: '评价', d: '我的学习自评', p: '/pingjia/' },
 ]
 function qr(url: string) { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }) }
 onMounted(async () => {
@@ -81,13 +82,14 @@ header { display: flex; gap: 26px; align-items: center; margin-bottom: 30px; }
 @keyframes pop { from { transform: scale(.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hero * { animation: none !important; } }
 h1 { font-size: 52px; }
-.row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.it.evaluate { --c: var(--evaluate); }
 .it { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 30px 20px; text-decoration: none; color: var(--ink); border-top: 10px solid var(--c); }
 .it.input { --c: var(--input); } .it.compute { --c: var(--compute); } .it.output { --c: var(--output); } .it.imagine { --c: var(--imagine); }
 .it b { font-size: 48px; color: var(--c); } .it span { font-size: 24px; }
-.qr { display: block; width: 200px; height: 200px; margin-top: 10px; }
+.qr { display: block; width: 100%; max-width: 200px; margin-top: 10px; }
 .qr :deep(svg) { width: 100%; height: 100%; }
-small { color: var(--muted); font-size: 15px; }
+small { color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
 @media (max-width: 1000px) { .row { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
 </style>

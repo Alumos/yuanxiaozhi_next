@@ -7,7 +7,7 @@ const d = ref<any>(null)
 let t = 0
 const locks = ref<Record<string, boolean>>({})
 async function load() { d.value = await get('/api/common/admin'); locks.value = await get('/api/common/locks') }
-const STAGES = [['shuru', '输入'], ['jisuan', '计算'], ['shuchu', '输出'], ['changxiang', '畅想']]
+const STAGES = [['shuru', '输入'], ['jisuan', '计算'], ['shuchu', '输出'], ['changxiang', '畅想'], ['pingjia', '评价']]
 async function setLock(mod: string, on: boolean) { locks.value = await post('/api/common/lock', { mod, locked: on }) }
 onMounted(() => { load(); t = window.setInterval(load, 3000) })
 onBeforeUnmount(() => clearInterval(t))
@@ -58,7 +58,7 @@ async function newClass() {
     </section>
     <section class="card nc">
       <h2>换下一个班</h2>
-      <p>一键清空<b>这节课产生的所有临时数据</b>：四个环节的学生记录、选书和推荐、各组的路线图和对话、畅想、投票、平板座位。所有平板会自动回到选座位。</p>
+      <p>一键清空<b>这节课产生的所有临时数据</b>：各环节的学生记录、选书和推荐、各组的路线图和对话、畅想、投票、学习自评、平板座位。所有平板会自动回到选座位。</p>
       <p class="muted">保留：设置、运行模式、彩排录下的回放（断网备用）。</p>
       <button class="btn big danger" @click="newClass">清空本节课数据，准备下一个班</button>
       <p v-if="cleared" class="ok2">已清空（{{ cleared }}），可以开始下一个班了</p>
@@ -71,6 +71,7 @@ async function newClass() {
         <a class="btn soft" href="/jisuan/screen" target="_blank">计算大屏</a>
         <a class="btn soft" href="/shuchu/screen" target="_blank">输出大屏</a>
         <a class="btn soft" href="/changxiang/screen" target="_blank">畅想大屏</a>
+        <a class="btn soft" href="/pingjia/screen" target="_blank">评价大屏</a>
         <a class="btn soft" href="/" target="_blank">入口二维码</a>
       </div>
       <div class="seg">
@@ -78,6 +79,7 @@ async function newClass() {
         <button class="btn ghost" @click="act({ action: 'reset', module: 'jisuan' }, '重置计算环节？')">重置计算环节</button>
         <button class="btn ghost" @click="act({ action: 'reset', module: 'shuchu' }, '重置输出环节？')">重置输出环节</button>
         <button class="btn ghost" @click="act({ action: 'reset', module: 'changxiang' }, '清空畅想？')">清空畅想</button>
+        <button class="btn ghost" @click="act({ action: 'reset', module: 'pingjia' }, '清空评价？')">清空评价</button>
       </div>
     </section>
   </main>

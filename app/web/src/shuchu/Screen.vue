@@ -61,13 +61,13 @@ async function runPlan() {
   for (const g of tr.groups) { pm.flash = g.group; pm.msg = `②${g.class}班的候选路线`; await wait(1300) }
   pm.step = 3; pm.round = 0; pm.msg = '③6 个班一起放进去，楼梯口按人数变色'
   await wait(2200)
-  if (tr.first_red === 0) { pm.msg = `这里要堵了！${nodeName(tr.red_stair)}变红。你是元小智，会让哪个班换楼梯？`; await holdUntilContinue() }
+  if (tr.first_red === 0) { pm.msg = '你是元小智，怎么办'; await holdUntilContinue() }
   pm.step = 4
   for (let k = 1; k < tr.rounds.length; k++) {
     pm.round = k
     pm.msg = '⑤调整：' + (tr.rounds[k].moved?.why || '')
     await wait(2600)
-    if (tr.first_red === k) { pm.msg = `这里要堵了！${nodeName(tr.red_stair)}变红。你会怎么调整？`; await holdUntilContinue() }
+    if (tr.first_red === k) { pm.msg = '你是元小智，怎么办'; await holdUntilContinue() }
   }
   pm.step = 5; pm.msg = '⑥定稿：每个班的推荐路线'
   pm.playing = false
@@ -150,7 +150,6 @@ function onKey(k: string) {
     <section v-if="view === 'V0'" class="v0">
       <div class="task card">
         <span class="badge">消防队长的任务</span>
-        <h1>11 月 9 日 · 全国消防日</h1>
         <p>每个班门口都要贴一张<b>疏散路线图</b>。</p>
         <p>每组负责六年级的一个班，拿到一张能<b>通过消防队长验收</b>的路线图。</p>
         <p class="std">验收标准：沿道路走 · 楼梯走得对 · 到达集合点 · 方向一看就懂 · 符合“给谁看”</p>
