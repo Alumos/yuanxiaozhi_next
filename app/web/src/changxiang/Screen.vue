@@ -14,6 +14,7 @@ const S = reactive({ ideas: [] as Idea[], seats: 0, mode: 'live' })
 const fresh = reactive<Record<string, boolean>>({})
 const open = ref<Idea | null>(null)
 const paused = ref(false)
+const minSeats = 10
 let off: (() => void) | null = null
 
 async function load() { Object.assign(S, await get('/api/changxiang/screen/state')) }
@@ -26,12 +27,13 @@ onMounted(async () => {
       fresh[d.id] = true
       setTimeout(() => delete fresh[d.id], 9000)
     },
-    ideas_changed: load, reset: load, mode: (d) => (S.mode = d.mode),
+    ideas_changed: load, reset: () => { open.value = null; paused.value = false; load() }, mode: (d) => (S.mode = d.mode),
   })
 })
 onBeforeUnmount(() => off && off())
 
 const shown = computed(() => S.ideas.filter((i) => !i.hidden))
+const ready = computed(() => S.seats >= minSeats && shown.value.length > 0)
 const PAPER = ['#fbf3df', '#f6ead6', '#fdf6e8', '#f3e6cc']
 // 三排：每排至少铺满一屏宽（卷轴宽 230 + 间距 40），再复制一遍做无缝循环
 const rows = computed(() => {
@@ -53,7 +55,7 @@ async function ctl(action: string, id = '') {
 function resetAll() { if (window.confirm('清空所有畅想？')) ctl('reset') }
 function onKey(k: string) {
   if (k === 'home') open.value = null
-  else if (k === 'pause') paused.value = !paused.value
+  else if (k === 'pause' && ready.value) paused.value = !paused.value
 }
 const latest = computed(() => shown.value.slice(-1)[0])
 </script>
@@ -67,8 +69,8 @@ const latest = computed(() => shown.value.slice(-1)[0])
         <h1>同学们希望元小智学会的新本领</h1>
         <p>已收到 <b><RollingNumber :value="shown.length" /></b> 个畅想 · 来自 <b><RollingNumber :value="S.seats" /></b> 台平板</p>
       </div>
-      <p v-if="!shown.length" class="empty">等待同学们的畅想……<br /><small>平板打开顶栏的“畅想”就能提交</small></p>
-      <div v-for="(row, k) in rows" :key="k" class="row">
+      <p v-if="!ready" class="empty">{{ S.seats < minSeats ? `还差 ${minSeats - S.seats} 位同学，卷轴就开始滚动` : '等待可展示的畅想……' }}</p>
+      <div v-for="(row, k) in ready ? rows : []" :key="k" class="row">
         <div v-if="row.items.length" class="track" :class="row.dir" :style="{ animationDuration: row.dur + 's' }">
           <button v-for="(it, i) in row.items" :key="it.id + '-' + i" class="sc" :class="{ fresh: fresh[it.id] }" :style="{ '--p': PAPER[(it.seat + i) % 4] }" @click="open = it">
             <i class="rod" />
@@ -82,7 +84,7 @@ const latest = computed(() => shown.value.slice(-1)[0])
           </button>
         </div>
       </div>
-      <div v-if="latest && fresh[latest.id]" class="ticker">刚刚收到：{{ latest.seat }} 号平板的「{{ latest.name }}」</div>
+      <div v-if="ready && latest && fresh[latest.id]" class="ticker">刚刚收到：{{ latest.seat }} 号平板的「{{ latest.name }}」</div>
     </section>
 
     <!-- 展开一卷 -->
@@ -109,7 +111,7 @@ const latest = computed(() => shown.value.slice(-1)[0])
     </div>
 
     <template #controls>
-      <button :class="{ on: paused }" @click="paused = !paused">{{ paused ? '继续滚动' : '暂停滚动' }}</button>
+      <button v-if="ready" :class="{ on: paused }" @click="paused = !paused">{{ paused ? '继续滚动' : '暂停滚动' }}</button>
       <button class="warn" @click="resetAll">清空畅想</button>
     </template>
   </ScreenStage>
