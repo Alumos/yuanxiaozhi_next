@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -53,7 +54,7 @@ func TestClassGalleryVote(t *testing.T) {
 	call("POST", vote, `{"id":"second"}`, 200)
 	call("POST", vote, `{"id":"third"}`, 200)
 	counts := call("GET", summary, "", 200)["votes"].(map[string]any)
-	if len(counts) != 1 || counts["third"] != float64(1) {
+	if len(counts) != 2 || counts["second"] != float64(1) || counts["third"] != float64(1) {
 		t.Fatalf("unexpected counts: %v", counts)
 	}
 	restored := New(app)
@@ -61,16 +62,20 @@ func TestClassGalleryVote(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = restored.Restore(data); err != nil || restored.votes[1] != "third" {
+	if err = restored.Restore(data); err != nil || !slices.Equal(restored.votes[1], []string{"second", "third"}) {
 		t.Fatal("vote not restored")
 	}
 	call("POST", "/api/changxiang/screen/control", `{"action":"hide","id":"third"}`, 200)
 	call("POST", vote, `{"id":"third"}`, 404)
 	state := call("GET", gallery, "", 200)
-	if state["vote"] != "" || len(state["ideas"].([]any)) != 2 {
+	selected := state["selected"].([]any)
+	if len(selected) != 1 || selected[0] != "second" || len(state["ideas"].([]any)) != 2 {
 		t.Fatal("hidden work or vote remained")
 	}
 	module.Reset()
+	if err = restored.Restore([]byte(`{"votes":{"1":"second"}}`)); err != nil || !slices.Equal(restored.votes[1], []string{"second"}) {
+		t.Fatal("legacy vote not restored")
+	}
 	if len(call("GET", gallery, "", 200)["ideas"].([]any)) != 0 {
 		t.Fatal("gallery not cleared")
 	}

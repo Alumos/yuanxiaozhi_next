@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -41,11 +42,11 @@ type Module struct {
 
 	mu    sync.RWMutex
 	ideas []*Idea
-	votes map[int]string
+	votes map[int][]string
 }
 
 func New(app *core.App) *Module {
-	m := &Module{app: app, hub: app.Hub("changxiang"), votes: make(map[int]string)}
+	m := &Module{app: app, hub: app.Hub("changxiang"), votes: make(map[int][]string)}
 	b, _ := os.ReadFile(filepath.Join(app.Content, "common", "sensitive_words.txt"))
 	for _, w := range strings.Split(string(b), "\n") {
 		if w = strings.TrimSpace(w); w != "" && !strings.HasPrefix(w, "#") {
@@ -59,17 +60,18 @@ func (m *Module) Name() string        { return "changxiang" }
 func (m *Module) Check(fs.FS) []error { return nil }
 
 type snapshot struct {
-	Ideas []*Idea        `json:"ideas"`
-	Votes map[int]string `json:"votes"`
+	Ideas    []*Idea          `json:"ideas"`
+	Selected map[int][]string `json:"selected"`
+	Votes    map[int]string   `json:"votes,omitempty"`
 }
 
 func (m *Module) Snapshot() ([]byte, error) {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
-	return json.Marshal(snapshot{m.ideas, m.votes})
+	return json.Marshal(snapshot{Ideas: m.ideas, Selected: m.votes})
 }
 func (m *Module) Restore(b []byte) error {
-	state := snapshot{Votes: make(map[int]string)}
+	var state snapshot
 	if bytes.HasPrefix(bytes.TrimSpace(b), []byte("[")) {
 		if err := json.Unmarshal(b, &state.Ideas); err != nil {
 			return err
@@ -77,10 +79,13 @@ func (m *Module) Restore(b []byte) error {
 	} else if err := json.Unmarshal(b, &state); err != nil {
 		return err
 	}
-	if state.Votes == nil {
-		state.Votes = make(map[int]string)
+	if state.Selected == nil {
+		state.Selected = make(map[int][]string)
+		for seat, id := range state.Votes {
+			state.Selected[seat] = []string{id}
+		}
 	}
-	m.ideas, m.votes = state.Ideas, state.Votes
+	m.ideas, m.votes = state.Ideas, state.Selected
 	return nil
 }
 func (m *Module) Reset() {
@@ -145,7 +150,7 @@ func (m *Module) Routes(mux *http.ServeMux) {
 		}
 		m.mu.RLock()
 		defer m.mu.RUnlock()
-		core.JSON(w, map[string]any{"ideas": m.visible(), "vote": m.votes[seat]})
+		core.JSON(w, map[string]any{"ideas": m.visible(), "selected": m.votes[seat]})
 	})
 	mux.HandleFunc("POST /api/changxiang/vote", func(w http.ResponseWriter, r *http.Request) {
 		seat := m.app.SeatOf(r)
@@ -176,7 +181,9 @@ func (m *Module) Routes(mux *http.ServeMux) {
 			core.Err(w, 400, "不能投给自己的作品", "own")
 			return
 		}
-		m.votes[seat] = in.ID
+		if !slices.Contains(m.votes[seat], in.ID) {
+			m.votes[seat] = append(m.votes[seat], in.ID)
+		}
 		m.mu.Unlock()
 		m.app.SaveNow(m.Name())
 		m.hub.Publish("screen", "votes_changed", true)
@@ -240,8 +247,10 @@ func (m *Module) Routes(mux *http.ServeMux) {
 		defer m.mu.RUnlock()
 		all := m.ideas
 		counts := make(map[string]int)
-		for _, id := range m.votes {
-			counts[id]++
+		for _, ids := range m.votes {
+			for _, id := range ids {
+				counts[id]++
+			}
 		}
 		seats := map[int]bool{}
 		for _, i := range all {
@@ -264,10 +273,8 @@ func (m *Module) Routes(mux *http.ServeMux) {
 			for k, i := range m.ideas {
 				if i.ID == in.ID {
 					if in.Action != "show" {
-						for seat, id := range m.votes {
-							if id == i.ID {
-								delete(m.votes, seat)
-							}
+						for seat, ids := range m.votes {
+							m.votes[seat] = slices.DeleteFunc(ids, func(id string) bool { return id == i.ID })
 						}
 					}
 					if in.Action == "delete" {

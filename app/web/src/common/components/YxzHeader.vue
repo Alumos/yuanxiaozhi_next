@@ -48,5 +48,9 @@ a.st[href]:active { transform: scale(.94); background: #efeae1; }
 @media (max-width: 560px) { .r { display: none; } }
 @media (max-width: 560px) { .hd:not(.big) { padding: 0 6px; gap: 3px; } .hd:not(.big) .steps { gap: 2px; } .hd:not(.big) .bar, .hd:not(.big) .st i { display: none; } }
 @media (max-width: 620px) { .hd:not(.big) .l, .hd:not(.big) .r, .hd:not(.big) .bar, .hd:not(.big) .st i { display: none; } .hd:not(.big) .steps { width: 100%; justify-content: space-around; gap: 0; } .hd:not(.big) .st { font-size: clamp(13px, 3.5vw, 17px); padding: 0 3px; } }
-.big .bar { width: 20px; } .big .st { padding: 0 10px; }
+.hd.big { display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:54px 50px; gap:0 24px; }
+.big .l { grid-area:1 / 1; } .big .l > :first-child { max-width:48px; max-height:48px; } .big .l b { font-size:30px; }
+.big .r { grid-area:1 / 2; font-size:25px; overflow:hidden; }
+.big .steps { grid-area:2 / 1 / 3 / -1; justify-self:center; } .big .bar { width:24px; }
+.big .st { font-size:26px; min-height:44px; padding:0 16px; } .big .st.on { transform:none; } .big .st i { width:14px; height:14px; }
 </style>
