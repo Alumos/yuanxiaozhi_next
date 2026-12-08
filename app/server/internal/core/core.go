@@ -60,6 +60,7 @@ type App struct {
 	cfg      Config
 	modules  []Module
 	dirty    sync.Map // module name -> bool
+	saveMu   sync.Mutex
 	Started  time.Time
 	Logger   *log.Logger
 	OnConfig func(Config)
@@ -161,6 +162,8 @@ func (a *App) Modules() []Module { return a.modules }
 func (a *App) MarkDirty(name string) { a.dirty.Store(name, true) }
 
 func (a *App) SaveNow(name string) {
+	a.saveMu.Lock()
+	defer a.saveMu.Unlock()
 	for _, m := range a.modules {
 		if m.Name() == name {
 			if b, err := m.Snapshot(); err == nil {

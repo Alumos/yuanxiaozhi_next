@@ -1,8 +1,9 @@
 // Package changxiang is the 畅想 stage: students design a new 元小智 feature
-// (name + 输入 / 计算 / 输出) and the classroom screen shows them as rolling scrolls.
+// (name + 输入 / 计算 / 输出) and vote for classmates' ideas.
 package changxiang
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
@@ -11,7 +12,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -41,10 +41,11 @@ type Module struct {
 
 	mu    sync.RWMutex
 	ideas []*Idea
+	votes map[int]string
 }
 
 func New(app *core.App) *Module {
-	m := &Module{app: app, hub: app.Hub("changxiang")}
+	m := &Module{app: app, hub: app.Hub("changxiang"), votes: make(map[int]string)}
 	b, _ := os.ReadFile(filepath.Join(app.Content, "common", "sensitive_words.txt"))
 	for _, w := range strings.Split(string(b), "\n") {
 		if w = strings.TrimSpace(w); w != "" && !strings.HasPrefix(w, "#") {
@@ -54,13 +55,38 @@ func New(app *core.App) *Module {
 	return m
 }
 
-func (m *Module) Name() string              { return "changxiang" }
-func (m *Module) Check(fs.FS) []error       { return nil }
-func (m *Module) Snapshot() ([]byte, error) { m.mu.RLock(); defer m.mu.RUnlock(); return json.Marshal(m.ideas) }
-func (m *Module) Restore(b []byte) error    { return json.Unmarshal(b, &m.ideas) }
+func (m *Module) Name() string        { return "changxiang" }
+func (m *Module) Check(fs.FS) []error { return nil }
+
+type snapshot struct {
+	Ideas []*Idea        `json:"ideas"`
+	Votes map[int]string `json:"votes"`
+}
+
+func (m *Module) Snapshot() ([]byte, error) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	return json.Marshal(snapshot{m.ideas, m.votes})
+}
+func (m *Module) Restore(b []byte) error {
+	state := snapshot{Votes: make(map[int]string)}
+	if bytes.HasPrefix(bytes.TrimSpace(b), []byte("[")) {
+		if err := json.Unmarshal(b, &state.Ideas); err != nil {
+			return err
+		}
+	} else if err := json.Unmarshal(b, &state); err != nil {
+		return err
+	}
+	if state.Votes == nil {
+		state.Votes = make(map[int]string)
+	}
+	m.ideas, m.votes = state.Ideas, state.Votes
+	return nil
+}
 func (m *Module) Reset() {
 	m.mu.Lock()
 	m.ideas = nil
+	clear(m.votes)
 	m.mu.Unlock()
 	m.hub.Publish("all", "reset", map[string]any{})
 }
@@ -111,6 +137,51 @@ func (m *Module) visible() []*Idea {
 }
 
 func (m *Module) Routes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /api/changxiang/gallery", func(w http.ResponseWriter, r *http.Request) {
+		seat := m.app.SeatOf(r)
+		if seat == 0 {
+			core.Err(w, 401, "请先入座", "no_seat")
+			return
+		}
+		m.mu.RLock()
+		defer m.mu.RUnlock()
+		core.JSON(w, map[string]any{"ideas": m.visible(), "vote": m.votes[seat]})
+	})
+	mux.HandleFunc("POST /api/changxiang/vote", func(w http.ResponseWriter, r *http.Request) {
+		seat := m.app.SeatOf(r)
+		if seat == 0 {
+			core.Err(w, 401, "请先入座", "no_seat")
+			return
+		}
+		var in struct{ ID string }
+		if core.Body(r, &in) != nil {
+			core.Err(w, 400, "请选择作品", "bad_body")
+			return
+		}
+		m.mu.Lock()
+		var found *Idea
+		for _, idea := range m.ideas {
+			if idea.ID == in.ID && !idea.Hidden {
+				found = idea
+				break
+			}
+		}
+		if found == nil {
+			m.mu.Unlock()
+			core.Err(w, 404, "作品已不在展板上", "missing")
+			return
+		}
+		if found.Seat == seat {
+			m.mu.Unlock()
+			core.Err(w, 400, "不能投给自己的作品", "own")
+			return
+		}
+		m.votes[seat] = in.ID
+		m.mu.Unlock()
+		m.app.SaveNow(m.Name())
+		m.hub.Publish("screen", "votes_changed", true)
+		core.JSON(w, map[string]string{"vote": in.ID})
+	})
 	mux.HandleFunc("GET /api/changxiang/mine", func(w http.ResponseWriter, r *http.Request) {
 		seat := m.app.SeatOf(r)
 		if seat == 0 {
@@ -160,20 +231,23 @@ func (m *Module) Routes(mux *http.ServeMux) {
 		m.ideas = append(m.ideas, it)
 		n := len(m.mine(seat))
 		m.mu.Unlock()
-		m.hub.Publish("screen", "idea", it)
+		m.hub.Publish("all", "ideas_changed", true)
 		m.app.SaveNow("changxiang")
 		core.JSON(w, map[string]any{"idea": it, "count": n, "max": maxPerSeat})
 	})
 	mux.HandleFunc("GET /api/changxiang/screen/state", m.app.Teacher(func(w http.ResponseWriter, r *http.Request) {
 		m.mu.RLock()
-		all := append([]*Idea{}, m.ideas...)
-		m.mu.RUnlock()
-		sort.SliceStable(all, func(i, j int) bool { return all[i].At.Before(all[j].At) })
+		defer m.mu.RUnlock()
+		all := m.ideas
+		counts := make(map[string]int)
+		for _, id := range m.votes {
+			counts[id]++
+		}
 		seats := map[int]bool{}
 		for _, i := range all {
 			seats[i.Seat] = true
 		}
-		core.JSON(w, map[string]any{"ideas": all, "seats": len(seats), "mode": m.app.ModeName()})
+		core.JSON(w, map[string]any{"ideas": all, "votes": counts, "seats": len(seats), "mode": m.app.ModeName()})
 	}))
 	mux.HandleFunc("POST /api/changxiang/screen/control", m.app.Teacher(func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
@@ -189,6 +263,13 @@ func (m *Module) Routes(mux *http.ServeMux) {
 			m.mu.Lock()
 			for k, i := range m.ideas {
 				if i.ID == in.ID {
+					if in.Action != "show" {
+						for seat, id := range m.votes {
+							if id == i.ID {
+								delete(m.votes, seat)
+							}
+						}
+					}
 					if in.Action == "delete" {
 						m.ideas = append(m.ideas[:k], m.ideas[k+1:]...)
 					} else {
@@ -198,7 +279,7 @@ func (m *Module) Routes(mux *http.ServeMux) {
 				}
 			}
 			m.mu.Unlock()
-			m.hub.Publish("screen", "ideas_changed", map[string]any{})
+			m.hub.Publish("all", "ideas_changed", true)
 		case "look":
 			m.hub.Publish("student:all", "look", map[string]any{"on": true})
 		case "unlook":

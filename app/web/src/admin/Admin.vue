@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /* 教师控制台：运行模式、模型状态与缓存命中率、内容校验、预热、重置。 */
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import Gallery from '../changxiang/Gallery.vue'
 import { get, post } from '../common/api'
 import YxzHeader from '../common/components/YxzHeader.vue'
 const d = ref<any>(null)
@@ -56,6 +57,7 @@ async function newClass() {
       </div>
       <p class="muted">每个环节默认锁住，学生能打开页面、选座位，但不能操作。讲到哪个环节，就在那个环节大屏右上角点“开放”（这里也可以）。换下一个班会自动全部重新锁住。</p>
     </section>
+    <Gallery teacher admin />
     <section class="card nc">
       <h2>换下一个班</h2>
       <p>一键清空<b>这节课产生的所有临时数据</b>：各环节的学生记录、选书和推荐、各组的路线图和对话、畅想、投票、学习自评、平板座位。所有平板会自动回到选座位。</p>

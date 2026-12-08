@@ -11,6 +11,7 @@ import { loadLock, onLock } from '../common/lock'
 import { events, get, post, token } from '../common/api'
 import { ME, loadMe } from '../common/seat'
 import { toast } from '../common/toast'
+import Gallery from './Gallery.vue'
 import { ICON } from '../common/icons'
 
 interface Idea { id: string; name: string; input: string; compute: string; output: string }
@@ -19,7 +20,7 @@ const form = reactive({ name: '', input: '', compute: '', output: '' })
 const mine = ref<Idea[]>([])
 const max = ref(5)
 const sending = ref(false)
-const sent = ref<Idea | null>(null)
+const gallery = ref<HTMLElement | null>(null)
 const showEx = ref(false)
 const look = ref(false)
 const moved = ref(false)
@@ -63,41 +64,24 @@ async function submit() {
   sending.value = true
   try {
     const d = await post('/api/changxiang/submit', { ...form })
-    sent.value = d.idea
+    toast('已提交岗位畅想', 'ok'); gallery.value?.scrollIntoView({ block: 'start' })
     mine.value.push(d.idea)
     form.name = form.input = form.compute = form.output = ''
   } catch (e) { toast((e as Error).message, 'warn') } finally { sending.value = false }
 }
-function again() { sent.value = null }
+
 </script>
 
 <template>
-  <YxzHeader title="畅想 · 元小智的新本领" link="imagine" :seat="ME.seat" :state="sending ? 'think' : 'idle'" />
+  <YxzHeader title="岗位畅想" link="imagine" :seat="ME.seat" :state="sending ? 'think' : 'idle'" />
   <Toasts />
   <StageLock v-if="ME.seat" />
   <SeatPicker v-if="stage === 'seat'" @done="() => { stage = 'loading'; init() }" />
   <main v-else-if="stage === 'work'" class="cx">
-    <!-- 提交成功 -->
-    <section v-if="sent" class="done">
-      <div class="scroll">
-        <i class="rod" />
-        <div class="paper"><small>已送上大屏</small><h2>{{ sent.name }}</h2>
-          <div class="trio"><p><b>输入</b>{{ sent.input }}</p><p><b>计算</b>{{ sent.compute }}</p><p><b>输出</b>{{ sent.output }}</p></div>
-        </div>
-        <i class="rod" />
-      </div>
-      <p class="tip">你的畅想已经飞到大屏的卷轴上啦！你已经交了 {{ mine.length }} 个。</p>
-      <div class="acts">
-        <button v-if="left > 0" class="btn big" @click="again"><span v-html="ICON.bulb" />再畅想一个</button>
-        <span v-else class="muted">已经交满 {{ max }} 个，去看看大屏吧</span>
-      </div>
-    </section>
-
-    <!-- 填写 -->
-    <template v-else>
+    <template v-if="left > 0">
       <div class="intro">
         <YxzAvatar state="speak" :size="56" />
-        <p>你希望元小智学会什么<b>新本领</b>？想清楚它的<b class="i">输入</b>、<b class="c">计算</b>、<b class="o">输出</b>，写下来送上大屏！</p>
+        <p>你希望元小智学会什么<b>新本领</b>？想清楚它的<b class="i">输入</b>、<b class="c">计算</b>、<b class="o">输出</b>，写下来，和全班分享！</p>
         <button class="btn sm soft" @click="showEx = !showEx">{{ showEx ? '收起例子' : '看个例子' }}</button>
       </div>
       <p v-if="showEx" class="ex">例子 · <b>植物医生</b>：输入 = 叶子照片 + 一句提问；计算 = 和病害图库比对，找出最像的病；输出 = 告诉同学病因和养护办法。</p>
@@ -123,6 +107,7 @@ function again() { sent.value = null }
         <button class="btn big" :disabled="sending || left <= 0" :class="{ guide: ready }" @click="submit"><span v-html="ICON.send" />提交畅想</button>
       </footer>
     </template>
+    <div ref="gallery"><Gallery /></div>
   </main>
   <LookAtScreen v-if="look" />
   <LookAtScreen v-if="moved" text="已在别的平板上继续" />
@@ -149,24 +134,12 @@ function again() { sent.value = null }
 .col small { align-self: flex-end; color: var(--muted); font-size: 14px; }
 .bad input, .bad textarea { border-color: var(--red) !important; animation: shake .3s; }
 @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-.bar { position: fixed; left: 0; right: 0; bottom: var(--icp-h); display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 24px; background: rgba(255, 253, 249, .97); border-top: 1px solid var(--line); z-index: 10; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 24px; background: rgba(255, 253, 249, .97); border-top: 1px solid var(--line); z-index: 10; }
 .bar .btn { min-width: 260px; }
-.done { display: flex; flex-direction: column; align-items: center; gap: 20px; padding-top: 20px; }
-.scroll { width: min(900px, 100%); display: flex; flex-direction: column; align-items: stretch; animation: unroll .7s var(--ease) both; transform-origin: top center; }
-@keyframes unroll { from { transform: scaleY(.1); opacity: 0; } }
-.rod { height: 22px; border-radius: 11px; background: linear-gradient(#a8743f, #6f4421); margin: 0 -16px; box-shadow: 0 3px 6px rgba(0, 0, 0, .2); }
-.paper { background: linear-gradient(#fbf3df, #f3e4c2); padding: 22px 30px; text-align: center; }
-.paper small { color: var(--accent); font-weight: 800; font-size: 18px; }
-.paper h2 { font-size: 40px; margin: 6px 0 14px; }
-.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; text-align: left; }
-.trio p { font-size: 18px; background: rgba(255, 255, 255, .6); border-radius: 10px; padding: 10px 12px; }
-.trio b { display: block; font-size: 20px; }
-.trio p:nth-child(1) b { color: var(--input); } .trio p:nth-child(2) b { color: var(--compute); } .trio p:nth-child(3) b { color: var(--output); }
-.tip { font-size: 21px; }
 @media (orientation: portrait), (max-width: 860px) {
   .cols { flex-direction: column; }
   .arrow { transform: rotate(90deg); }
   .col textarea { min-height: 130px; }
-  .trio { grid-template-columns: 1fr; }
+  .bar { flex-wrap: wrap; } .bar .btn { min-width: 0; }
 }
 </style>

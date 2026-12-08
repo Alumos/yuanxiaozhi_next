@@ -26,17 +26,17 @@ interface Bld { id: string; no?: number; name: string; sub?: string; x: number; 
 const BUILDINGS: Bld[] = [
   { id: 'library', no: 3, name: '图书馆', x: 592, y: 305, w: 116, d: 98, floors: 3, roof: 'flat', wall: 'white', labelOff: [8, 0] },
   { id: 'library-link', name: '', x: 638, y: 403, w: 42, d: 12, floors: 2, roof: 'flat', bridge: true },
-  { id: 'zheng', no: 2, name: '正源楼', x: 592, y: 415, w: 116, d: 142, floors: 3, roof: 'gable', tone: 'light', wall: 'white', labelOff: [0, 0] },
+  { id: 'zheng', no: 2, name: '2号楼', x: 592, y: 415, w: 116, d: 142, floors: 3, roof: 'gable', tone: 'light', wall: 'white', labelOff: [0, 0] },
   { id: 'tower', name: '', x: 582, y: 246, w: 25, d: 25, floors: 5, roof: 'flat', tower: true, wall: 'white' },
-  { id: 'ben', no: 4, name: '本源楼', x: 672, y: 557, w: 325, d: 67, floors: 5, roof: 'gable', stairs: ['W', 'E'], knownFloors: true },
-  { id: 'qing', no: 5, name: '清源楼', x: 672, y: 713, w: 425, d: 67, floors: 4, roof: 'gable', stairs: ['W', 'E'], knownFloors: true },
-  { id: 'xing-west', no: 7, name: '行远楼', sub: '西段', x: 672, y: 871, w: 251, d: 67, floors: 4, roof: 'gable', stairs: ['W'], stairInsetW: 91, knownFloors: true },
+  { id: 'ben', no: 4, name: '4号楼', x: 672, y: 557, w: 325, d: 67, floors: 5, roof: 'gable', stairs: ['W', 'E'], knownFloors: true },
+  { id: 'qing', no: 5, name: '5号楼', x: 672, y: 713, w: 425, d: 67, floors: 4, roof: 'gable', stairs: ['W', 'E'], knownFloors: true },
+  { id: 'xing-west', no: 7, name: '7号楼', sub: '西段', x: 672, y: 871, w: 251, d: 67, floors: 4, roof: 'gable', stairs: ['W'], stairInsetW: 91, knownFloors: true },
   { id: 'xing-link', name: '', x: 923, y: 892, w: 32, d: 25, floors: 4, roof: 'flat', bridge: true },
-  { id: 'xing-east', name: '行远楼', sub: '东段', x: 955, y: 871, w: 165, d: 67, floors: 4, roof: 'gable', stairs: ['E'], knownFloors: true },
-  { id: 'cheng', no: 8, name: '澄源楼', x: 485, y: 637, w: 163, d: 65, floors: 4, roof: 'gable', stairs: ['W'], knownFloors: true },
-  { id: 'duan', no: 6, name: '端源楼', x: 401, y: 857, w: 247, d: 67, floors: 4, roof: 'gable', stairs: ['W'], knownFloors: true },
-  { id: 'jian', no: 9, name: '健远楼', x: 204, y: 637, w: 253, d: 143, floors: 3, roof: 'hip', tone: 'blue' },
-  { id: 'yang', no: 10, name: '养元楼', x: 204, y: 831, w: 151, d: 111, floors: 4, roof: 'flat', wall: 'white', solar: true },
+  { id: 'xing-east', name: '7号楼', sub: '东段', x: 955, y: 871, w: 165, d: 67, floors: 4, roof: 'gable', stairs: ['E'], knownFloors: true },
+  { id: 'cheng', no: 8, name: '8号楼', x: 485, y: 637, w: 163, d: 65, floors: 4, roof: 'gable', stairs: ['W'], knownFloors: true },
+  { id: 'duan', no: 6, name: '6号楼', x: 401, y: 857, w: 247, d: 67, floors: 4, roof: 'gable', stairs: ['W'], knownFloors: true },
+  { id: 'jian', no: 9, name: '9号楼', x: 204, y: 637, w: 253, d: 143, floors: 3, roof: 'hip', tone: 'blue' },
+  { id: 'yang', no: 10, name: '10号楼', x: 204, y: 831, w: 151, d: 111, floors: 4, roof: 'flat', wall: 'white', solar: true },
   { id: 'gate-house', name: '', x: 1000, y: 455, w: 35, d: 80, floors: 1, roof: 'flat', wall: 'white' },
 ]
 const CONNECTORS: Bld[] = [
@@ -61,7 +61,7 @@ const TREE_ZONES = [
   [593, 90, 20, 125, 5], [756, 333, 70, 65, 5], [750, 652, 175, 32, 7], [730, 807, 280, 33, 10], [440, 732, 170, 45, 7],
   [93, 419, 90, 480, 14], [365, 846, 20, 80, 3], [84, 938, 470, 12, 15], [1149, 810, 12, 110, 6], [70, 390, 20, 530, 12], [738, 397, 140, 12, 5],
 ]
-const PIN = { x: 1083, y: 871, z: 2 * FH + 11, plan: [1083, 871], label: '六10 · 行远楼东段3层' }
+const PIN = { x: 1083, y: 871, z: 2 * FH + 11, plan: [1083, 871], label: '六10 · 7号楼东段3层' }
 const ROUTES: Record<string, { color: string; dash: string; pts: number[][] }> = {
   normal: { color: '#27805d', dash: '', pts: [[1083, 871, 55], [1083, 904, 55], [1107, 904, 55], [1107, 904, 0], [1140, 920, 0], [1115, 800, 0], [1115, 735, 0], [1060, 570, 0], [1020, 550, 0], [920, 420, 0], [770, 290, 0], [572, 290, 0], [490, 290, 0], [408, 330, 0]] },
   incident: { color: '#c8862a', dash: '10 7', pts: [[1083, 871, 55], [1083, 904, 55], [939, 904, 55], [763, 904, 55], [763, 904, 0], [660, 904, 0], [660, 616, 0], [572, 616, 0], [488, 616, 0], [488, 550, 0], [408, 330, 0]] },
@@ -220,7 +220,8 @@ function buildingLabels(P: Proj) {
     if (P.iso && b.labelOff) { x += b.labelOff[0]; y += b.labelOff[1] }
     const title = b.name + (b.sub ? '·' + b.sub : '')
     const size = P.iso ? 15 : 17
-    s += badge(x - (title.length * size) / 2 - 12, y - 5, b.no || 7) + label(x, y, title, size)
+    if (b.id === 'library') s += badge(x - (title.length * size) / 2 - 12, y - 5, 3)
+    s += label(x, y, title, size)
     if (b.knownFloors) s += label(x, y + 17, `${b.floors}层`, 12, '#566966')
   }
   return s

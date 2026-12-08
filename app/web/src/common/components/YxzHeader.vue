@@ -3,11 +3,11 @@ import YxzAvatar from './YxzAvatar.vue'
 type Link = 'input' | 'compute' | 'output' | 'imagine' | 'evaluate'
 const props = defineProps<{ title: string; link: Link; seat?: number | string; state?: 'idle' | 'listen' | 'think' | 'speak'; big?: boolean }>()
 const steps: { k: Link; t: string; p: string }[] = [
-  { k: 'input', t: '输入', p: '/shuru/' },
-  { k: 'compute', t: '计算', p: '/jisuan/' },
-  { k: 'output', t: '输出', p: '/shuchu/' },
-  { k: 'imagine', t: '畅想', p: '/changxiang/' },
-  { k: 'evaluate', t: '评价', p: '/pingjia/' },
+  { k: 'input', t: '寒假攻略', p: '/shuru/' },
+  { k: 'compute', t: '图书推荐', p: '/jisuan/' },
+  { k: 'output', t: '疏散路线', p: '/shuchu/' },
+  { k: 'imagine', t: '岗位畅想', p: '/changxiang/' },
+  { k: 'evaluate', t: '自我评价', p: '/pingjia/' },
 ]
 const href = (p: string) => (props.big ? p + 'screen' : p)
 </script>
@@ -47,4 +47,6 @@ a.st[href]:active { transform: scale(.94); background: #efeae1; }
 @media (max-width: 900px) { .l b { display: none; } .st { padding: 0 8px; font-size: 17px; } .bar { width: 8px; } }
 @media (max-width: 560px) { .r { display: none; } }
 @media (max-width: 560px) { .hd:not(.big) { padding: 0 6px; gap: 3px; } .hd:not(.big) .steps { gap: 2px; } .hd:not(.big) .bar, .hd:not(.big) .st i { display: none; } }
+@media (max-width: 620px) { .hd:not(.big) .l, .hd:not(.big) .r, .hd:not(.big) .bar, .hd:not(.big) .st i { display: none; } .hd:not(.big) .steps { width: 100%; justify-content: space-around; gap: 0; } .hd:not(.big) .st { font-size: clamp(13px, 3.5vw, 17px); padding: 0 3px; } }
+.big .bar { width: 20px; } .big .st { padding: 0 10px; }
 </style>
