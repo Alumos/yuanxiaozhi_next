@@ -18,7 +18,7 @@ func TestClassGalleryVote(t *testing.T) {
 	}
 	module := New(app)
 	app.Register(module)
-	legacy := `[{"id":"first","seat":1,"name":"植物医生"},{"id":"second","seat":2},{"id":"third","seat":2}]`
+	legacy := `[{"id":"first","seat":1,"name":"植物医生"},{"id":"second","seat":2},{"id":"third","seat":2},{"id":"fourth","seat":3}]`
 	if err := module.Restore([]byte(legacy)); err != nil {
 		t.Fatal(err)
 	}
@@ -46,13 +46,15 @@ func TestClassGalleryVote(t *testing.T) {
 	const summary = "/api/changxiang/screen/state"
 	call("GET", gallery, "", 401)
 	seatToken = call("POST", "/api/common/join", `{"seat":1}`, 200)["token"].(string)
-	if len(call("GET", gallery, "", 200)["ideas"].([]any)) != 3 {
+	if len(call("GET", gallery, "", 200)["ideas"].([]any)) != 4 {
 		t.Fatal("missing legacy works")
 	}
 	call("POST", vote, `{"id":"first"}`, 400)
 	call("POST", vote, `{"id":"second"}`, 200)
 	call("POST", vote, `{"id":"second"}`, 200)
 	call("POST", vote, `{"id":"third"}`, 200)
+	call("POST", vote, `{"id":"fourth"}`, 409)
+	call("POST", vote, `{"id":"second"}`, 200)
 	counts := call("GET", summary, "", 200)["votes"].(map[string]any)
 	if len(counts) != 2 || counts["second"] != float64(1) || counts["third"] != float64(1) {
 		t.Fatalf("unexpected counts: %v", counts)
@@ -69,9 +71,10 @@ func TestClassGalleryVote(t *testing.T) {
 	call("POST", vote, `{"id":"third"}`, 404)
 	state := call("GET", gallery, "", 200)
 	selected := state["selected"].([]any)
-	if len(selected) != 1 || selected[0] != "second" || len(state["ideas"].([]any)) != 2 {
+	if len(selected) != 1 || selected[0] != "second" || len(state["ideas"].([]any)) != 3 {
 		t.Fatal("hidden work or vote remained")
 	}
+	call("POST", vote, `{"id":"fourth"}`, 200)
 	module.Reset()
 	if err = restored.Restore([]byte(`{"votes":{"1":"second"}}`)); err != nil || !slices.Equal(restored.votes[1], []string{"second"}) {
 		t.Fatal("legacy vote not restored")

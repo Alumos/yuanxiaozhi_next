@@ -231,7 +231,7 @@ export function drawnMapSvg(res: DrawResult | null, o: RouteRenderOpts & { cls?:
   const theme = spec?.theme || '默认'
   const scene = renderCampus({
     view: 'plan',
-    labels: spec?.labels === '只留关键' ? 'none' : 'all',
+    labels: 'all',
     dim: theme === '简洁' || theme === '黑白',
     trees: theme !== '简洁' && theme !== '黑白',
     legend: theme !== '简洁' && theme !== '夜间' && spec?.labels !== '只留关键',

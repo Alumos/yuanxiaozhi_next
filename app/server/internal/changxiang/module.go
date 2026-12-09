@@ -22,6 +22,7 @@ import (
 )
 
 const maxPerSeat = 5
+const voteLimit = 2
 
 type Idea struct {
 	ID      string    `json:"id"`
@@ -150,7 +151,7 @@ func (m *Module) Routes(mux *http.ServeMux) {
 		}
 		m.mu.RLock()
 		defer m.mu.RUnlock()
-		core.JSON(w, map[string]any{"ideas": m.visible(), "selected": m.votes[seat]})
+		core.JSON(w, map[string]any{"ideas": m.visible(), "selected": m.votes[seat], "voteLimit": voteLimit})
 	})
 	mux.HandleFunc("POST /api/changxiang/vote", func(w http.ResponseWriter, r *http.Request) {
 		seat := m.app.SeatOf(r)
@@ -182,6 +183,11 @@ func (m *Module) Routes(mux *http.ServeMux) {
 			return
 		}
 		if !slices.Contains(m.votes[seat], in.ID) {
+			if len(m.votes[seat]) >= voteLimit {
+				m.mu.Unlock()
+				core.Err(w, 409, "两票已用完", "vote_limit")
+				return
+			}
 			m.votes[seat] = append(m.votes[seat], in.ID)
 		}
 		m.mu.Unlock()
